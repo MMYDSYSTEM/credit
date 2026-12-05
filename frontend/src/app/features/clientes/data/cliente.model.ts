@@ -1,11 +1,25 @@
 export interface Cliente {
-  id: string; // no se muestra, pero identifica al cliente
+  id: number;
   nombre: string;
   apellidoPaterno: string;
   apellidoMaterno: string;
-  email: string | null; // opcional
-  /** Número de préstamos que ha tenido el cliente. */
-  prestamos: number;
-  /** Préstamo activo del cliente (lo decide el backend); null si no tiene. */
-  prestamoActivo: { id: string; folio: string } | null;
+  curp: string;
+  rfc: string;
+  email: string;
 }
+
+/** Resumen de un préstamo del cliente, para la página de sus préstamos. */
+export interface PrestamoCliente {
+  id: number;
+  fechaCreacion: Date;
+  tipo: string;
+  dias: number;
+  monto: number;
+  totalPagar: number;
+  estatus: string;
+  /** El préstamo ya está Pagado; si alguno no lo está, el cliente no puede recibir otro. */
+  pagado: boolean;
+}
+
+/** Datos que se capturan al editar un cliente (todo menos el id). */
+export type ClienteGuardar = Omit<Cliente, 'id'>;

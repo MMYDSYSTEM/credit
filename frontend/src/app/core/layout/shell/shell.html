@@ -1,15 +1,53 @@
 <header class="sticky top-0 z-10 border-b border-surface-200 bg-surface-0 dark:border-surface-800 dark:bg-surface-950">
   <div class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-    <a routerLink="/" class="text-lg font-semibold" (click)="cerrarMenu()">Creditos</a>
+    <a routerLink="/" class="text-lg font-semibold" (click)="cerrarMenu()">Créditos</a>
 
     <!-- Menú escritorio -->
     <nav class="hidden gap-6 md:flex" aria-label="Principal">
       @for (item of navItems; track item.label) {
-        <a [routerLink]="item.route" routerLinkActive="text-primary font-semibold" class="hover:text-primary">
-          {{ item.label }}
-        </a>
+        @if (item.hijos) {
+          <!-- Submenú: se resalta si alguna de sus rutas está activa -->
+          <div class="relative" data-submenu routerLinkActive="text-primary font-semibold">
+            <button
+              type="button"
+              class="flex items-center gap-1 hover:text-primary"
+              [attr.aria-expanded]="submenuAbierto() === item.label"
+              (click)="toggleSubmenu(item.label)"
+            >
+              {{ item.label }}
+              <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div
+              [hidden]="submenuAbierto() !== item.label"
+              class="absolute left-0 top-full z-20 mt-2 min-w-48 rounded-border border border-surface-200 bg-surface-0 py-1 font-normal text-color shadow-lg dark:border-surface-800 dark:bg-surface-900"
+            >
+              @for (hijo of item.hijos; track hijo.label) {
+                <a
+                  [routerLink]="hijo.route"
+                  routerLinkActive="text-primary font-semibold"
+                  class="block px-4 py-2 hover:bg-surface-100 dark:hover:bg-surface-800"
+                  (click)="cerrarSubmenu()"
+                >
+                  {{ hijo.label }}
+                </a>
+              }
+            </div>
+          </div>
+        } @else {
+          <a [routerLink]="item.route" routerLinkActive="text-primary font-semibold" class="hover:text-primary">
+            {{ item.label }}
+          </a>
+        }
       }
     </nav>
+
+    <!-- Usuario y salir (escritorio) -->
+    <div class="hidden items-center gap-4 md:flex">
+      <span class="text-sm text-muted-color">{{ usuario()?.nombre }}</span>
+      <button type="button" class="text-sm font-medium hover:text-primary" (click)="salir()">Salir</button>
+    </div>
 
     <!-- Botón hamburguesa (solo celular/tablet) -->
     <button
@@ -34,15 +72,33 @@
   @if (menuAbierto()) {
     <nav id="menu-movil" class="border-t border-surface-200 px-4 py-2 md:hidden dark:border-surface-800" aria-label="Principal">
       @for (item of navItems; track item.label) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="text-primary font-semibold"
-          class="block rounded px-2 py-3 hover:bg-surface-100 dark:hover:bg-surface-800"
-          (click)="cerrarMenu()"
-        >
-          {{ item.label }}
-        </a>
+        @if (item.hijos) {
+          <p class="px-2 pb-1 pt-3 text-sm font-semibold text-muted-color">{{ item.label }}</p>
+          @for (hijo of item.hijos; track hijo.label) {
+            <a
+              [routerLink]="hijo.route"
+              routerLinkActive="text-primary font-semibold"
+              class="block rounded py-3 pl-6 pr-2 hover:bg-surface-100 dark:hover:bg-surface-800"
+              (click)="cerrarMenu()"
+            >
+              {{ hijo.label }}
+            </a>
+          }
+        } @else {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="text-primary font-semibold"
+            class="block rounded px-2 py-3 hover:bg-surface-100 dark:hover:bg-surface-800"
+            (click)="cerrarMenu()"
+          >
+            {{ item.label }}
+          </a>
+        }
       }
+      <div class="mt-2 flex items-center justify-between border-t border-surface-200 px-2 pt-3 dark:border-surface-800">
+        <span class="text-sm text-muted-color">{{ usuario()?.nombre }}</span>
+        <button type="button" class="py-2 text-sm font-medium hover:text-primary" (click)="salir()">Salir</button>
+      </div>
     </nav>
   }
 </header>

@@ -1,136 +1,108 @@
-/* Tipos que envía y devuelve el backend de préstamos. */
-
-export type EstadoPrestamo = 'ACTIVO' | 'LIQUIDADO';
-
-export type EstadoAmortizacion = 'PAGADA' | 'PENDIENTE' | 'VENCIDA';
-
-export type TipoPrestamo = 'Diario' | 'Semanal' | 'Quincenal' | 'Mensual';
-
-export interface Condiciones {
-  tipoPrestamo: TipoPrestamo;
-  monto: number;
-  tasa: number;
-  diaPago: string | null; // null en Diario (se cobra de lunes a sábado)
-  pago: number; // pago por periodo
-  plazo: number; // número de pagos (en Diario, días sin contar domingos)
-  meses: number | null; // null en Diario
-  fechaEntrega: string; // yyyy-MM-dd
-  fechaInicio: string; // yyyy-MM-dd
-  fechaTermino: string; // yyyy-MM-dd
-}
-
-// ── GET /api/prestamos/{id} ──────────────────────────────────────────────
-
-export interface ClientePrestamo {
-  id: string;
+export interface DatosCliente {
   nombre: string;
   apellidoPaterno: string;
   apellidoMaterno: string;
-  email: string | null;
+  curp: string;
+  rfc: string;
+  email: string;
 }
 
-export interface TotalesPrestamo {
-  capital: number;
-  interes: number;
-  gastos: number;
-  total: number;
+export interface TipoPrestamo {
+  id: number;
+  nombre: string;
 }
 
-export interface AmortizacionPrestamo {
-  numero: number;
-  fechaVencimiento: string; // yyyy-MM-dd
-  capital: number;
-  interes: number;
-  gastos: number;
-  estado: EstadoAmortizacion;
+export interface PlazoDiario {
+  id: number;
+  dias: number;
+  porcentaje: number;
+}
+
+export interface NivelPrestamo {
+  id: number;
+  nombre: string;
+  montoMaximo: number;
+}
+
+export interface TipoDiaFestivo{
+  id: number;
+  nombre: string;
+}
+
+export interface DiaFestivo {
+  id: number;
+  descripcion: string;
+  dia: number;
+  mes: number;
+  anio: number;
+  tipoDiaFestivo: TipoDiaFestivo;
+  esAnual: boolean;
 }
 
 export interface Prestamo {
-  id: string;
-  folio: string;
-  estado: EstadoPrestamo;
-  cliente: ClientePrestamo;
-  condiciones: Condiciones;
-  totales: TotalesPrestamo;
-  amortizaciones: AmortizacionPrestamo[];
-}
-
-// ── GET /api/clientes/{id}/prestamos ─────────────────────────────────────
-
-export interface PrestamoResumen {
-  id: string;
-  folio: string;
-  monto: number;
-  pago: number;
-  plazo: number;
-  fechaInicio: string; // yyyy-MM-dd: primer pago
-  fechaTermino: string; // yyyy-MM-dd
-  estado: EstadoPrestamo;
-}
-
-export interface PrestamosDeCliente {
-  cliente: { id: string; nombreCompleto: string };
-  prestamos: PrestamoResumen[];
-}
-
-// ── GET /api/clientes/{id} ───────────────────────────────────────────────
-
-export interface ClienteExistente {
-  id: string;
-  nombre: string;
-  apellidoPaterno: string;
-  apellidoMaterno: string;
-  email: string | null;
-  prestamoActivo: { id: string; folio: string } | null;
-}
-
-// ── POST /api/prestamos ──────────────────────────────────────────────────
-
-export interface ClienteNuevo {
-  nombre: string;
-  apellidoPaterno: string;
-  apellidoMaterno: string;
-  email: string | null; // opcional
-}
-
-/**
- * Condiciones capturadas al generar un préstamo. Siempre se envían todos los campos:
- * los que dependen del tipo de préstamo van en null cuando no aplican.
- */
-export interface CondicionesRegistro {
-  // Capturados en todos los tipos
   tipoPrestamo: TipoPrestamo;
-  monto: number;
-  tasa: number; // porcentaje por periodo del tipo de préstamo (en Diario, sobre el monto y repartido entre los días)
-  fechaEntrega: string; // yyyy-MM-dd
+  plazoDiario: PlazoDiario;
+  nivelPrestamo: NivelPrestamo;
+  monto: number | null;
+  fechaEntrega: Date | null;
+}
 
-  // Todos los tipos; en Diario las fechas se capturan, en los demás se calculan
-  fechaInicio: string; // yyyy-MM-dd: primer pago
-  fechaTermino: string; // yyyy-MM-dd: último pago
+export interface AsignacionPrestamo {
+  cliente: DatosCliente;
+  prestamo: Prestamo;
+}
+
+/** Lo que se envía al backend al guardar: lo capturado más la tabla de amortización generada. */
+export interface SolicitudPrestamo extends AsignacionPrestamo {
+  /** Cliente ya registrado del que se abrió el formulario; sin valor si se captura desde el menú. */
+  clienteId?: number;
+  amortizaciones: Amortizacion[];
+}
+
+export interface EstatusPrestamo {
+  id: number;
+  nombre: string;
+}
+
+/** Cliente como lo guarda el backend. */
+export interface ClienteGuardado extends DatosCliente {
+  id: number;
+}
+
+/** Préstamo ya guardado. */
+export interface PrestamoGuardado extends SolicitudPrestamo {
+  id: number;
+  clienteId: number;
+  fechaCreacion: Date;
+  estatus: EstatusPrestamo;
+}
+
+export interface EstatusPago {
+  id: number;
+  nombre: string;
+}
+
+export interface Amortizacion {
+  numero: number;
+  fecha: Date;
   pago: number | null;
-  plazo: number | null; // número de pagos (en Diario, días sin contar domingos)
-
-  // Solo Semanal, Quincenal y Mensual (null en Diario)
-  diaPago: string | null;
-  meses: number | null;
-}
-
-/** Cliente nuevo: se crea junto con el préstamo. */
-export interface RegistrarPrestamoClienteNuevo {
-  cliente: ClienteNuevo;
-  condiciones: CondicionesRegistro;
-}
-
-/** Cliente existente: el backend rechaza el alta si ya tiene un préstamo activo. */
-export interface RegistrarPrestamoClienteExistente {
-  clienteId: string;
-  condiciones: CondicionesRegistro;
-}
-
-export type DatosRegistro = RegistrarPrestamoClienteNuevo | RegistrarPrestamoClienteExistente;
-
-export interface PrestamoRegistrado {
-  id: string;
-  folio: string;
-  clienteId: string;
+  capital: number | null;
+  interes: number | null;
+  extra: number | null;
+  estatus: EstatusPago;
+  /** Fecha en que se pagó; solo tiene valor cuando el estatus es Pagado. */
+  fechaPagada: Date | undefined;
+  porCobrar: boolean;
+  inhabil: boolean;
+  /** El pago de este inhábil ya se sumó a un día por cobrar posterior. */
+  inhabilSumado: boolean;
+  anticipado: boolean;
+  /** El pago de este anticipado ya se sumó a un día por cobrar anterior. */
+  anticipadoSumado: boolean;
+  recorrido: boolean;
+  agregado: boolean;
+  /** Su pago se movió a otro día o solo se saltó: se muestra como referencia y ninguna regla posterior la toma en cuenta. */
+  referencia: boolean;
+  /** NP de la fila que cobra el monto de esta fecha; sin valor si el monto se cobra en su propia fecha o no se movió. */
+  npPadre: number | undefined;
 }

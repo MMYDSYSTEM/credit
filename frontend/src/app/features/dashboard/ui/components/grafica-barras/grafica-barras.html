@@ -1,0 +1,67 @@
+<div class="flex justify-end">
+  <button type="button" class="text-sm text-muted-color underline-offset-4 hover:underline" (click)="verTabla.set(!verTabla())">
+    {{ verTabla() ? 'Ver gráfica' : 'Ver tabla' }}
+  </button>
+</div>
+
+@if (verTabla()) {
+  <table class="mt-2 w-full text-sm">
+    <thead>
+      <tr class="border-b border-surface-200 text-left text-muted-color dark:border-surface-800">
+        <th class="py-2 font-medium">{{ nombreGrupo() }}</th>
+        <th class="py-2 text-right font-medium">{{ nombreValor() }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of barras(); track b.etiqueta) {
+        <tr class="border-b border-surface-100 dark:border-surface-800">
+          <td class="py-2">{{ b.etiqueta }}</td>
+          <td class="py-2 text-right tabular-nums">{{ b.texto }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else if (!datos().length) {
+  <p class="py-16 text-center text-muted-color">No hay datos para mostrar.</p>
+} @else {
+  <div class="relative">
+    <svg [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" class="block h-auto w-full" role="img" [attr.aria-label]="nombreValor() + ' por ' + nombreGrupo()">
+      <!-- Rejilla y eje Y, recesivos -->
+      @for (m of marcas(); track m) {
+        <line [attr.x1]="margen.izquierda" [attr.x2]="ancho - margen.derecha" [attr.y1]="y(m)" [attr.y2]="y(m)" class="rejilla" />
+        <text [attr.x]="margen.izquierda - 10" [attr.y]="y(m)" text-anchor="end" dominant-baseline="middle" class="texto-eje">{{ corto(m) }}</text>
+      }
+      <line [attr.x1]="margen.izquierda" [attr.x2]="ancho - margen.derecha" [attr.y1]="base" [attr.y2]="base" class="linea-base" />
+
+      @for (b of barras(); track b.etiqueta; let i = $index) {
+        <path [attr.d]="b.ruta" class="barra" [class.atenuada]="activo() !== null && activo() !== i" />
+        @if (b.conEtiqueta) {
+          <text [attr.x]="b.centro" [attr.y]="b.arriba - 8" text-anchor="middle" class="texto-valor">{{ corto(b.valor) }}</text>
+        }
+        <text [attr.x]="b.centro" [attr.y]="base + 22" text-anchor="middle" class="texto-eje">{{ b.etiqueta }}</text>
+        <!-- Área de cursor: toda la banda, más grande que la barra -->
+        <rect
+          [attr.x]="b.inicioBanda"
+          [attr.y]="margen.arriba"
+          [attr.width]="b.banda"
+          [attr.height]="base - margen.arriba"
+          fill="transparent"
+          (mouseenter)="activo.set(i)"
+          (mouseleave)="activo.set(null)"
+        />
+      }
+    </svg>
+
+    @if (activo() !== null) {
+      @let b = barras()[activo()!];
+      <div
+        class="tooltip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-border px-3 py-2 text-sm shadow-lg"
+        [style.left.%]="porcentajeX(b.centro)"
+        [style.top.%]="porcentajeY(b.arriba)"
+      >
+        <p class="text-muted-color">{{ b.etiqueta }}</p>
+        <p class="font-semibold tabular-nums">{{ b.texto }}</p>
+      </div>
+    }
+  </div>
+}

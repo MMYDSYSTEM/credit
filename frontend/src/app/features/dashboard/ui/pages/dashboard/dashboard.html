@@ -1,0 +1,80 @@
+<div>
+  <header class="mb-8">
+    <p class="text-sm text-muted-color">Hola, {{ usuario()?.nombre }}</p>
+    <h1 class="text-2xl font-semibold">Dashboard</h1>
+  </header>
+
+  @if (datos.isLoading()) {
+    <p class="py-16 text-center text-muted-color">Cargando…</p>
+  } @else {
+    <!-- Cifras principales -->
+    @let ind = indicadores();
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores">
+      <app-indicador etiqueta="Cobranza de hoy" [valor]="moneda(ind.cobranzaHoy)" [detalle]="numero(ind.pagosHoy) + ' pagos por cobrar'" />
+      <app-indicador etiqueta="Monto colocado" [valor]="moneda(ind.montoColocado)" [detalle]="numero(ind.prestamosActivos) + ' préstamos activos'" />
+      <app-indicador etiqueta="Por cobrar" [valor]="moneda(ind.porCobrar)" detalle="De los préstamos activos" />
+      <app-indicador etiqueta="Cobrado" [valor]="moneda(ind.cobrado)" [detalle]="numero(ind.clientes) + ' clientes · ' + numero(ind.prestamosPagados) + ' préstamos pagados'" />
+    </section>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-5">
+      <!-- Análisis de préstamos: la métrica y la agrupación las elige el usuario -->
+      <section class="rounded-border border border-surface-200 p-5 lg:col-span-3 dark:border-surface-800">
+        <h2 class="text-lg font-semibold">{{ nombreMetrica() }} por {{ nombreAgrupacion().toLowerCase() }}</h2>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <p-select
+            [formField]="formularioAnalisis.metrica"
+            [options]="metricas"
+            optionLabel="etiqueta"
+            optionValue="valor"
+            ariaLabel="Qué analizar"
+            class="w-56"
+          />
+          <p-select
+            [formField]="formularioAnalisis.agrupacion"
+            [options]="agrupaciones"
+            optionLabel="etiqueta"
+            optionValue="valor"
+            ariaLabel="Agrupar por"
+            class="w-56"
+          />
+        </div>
+        <div class="mt-2">
+          <app-grafica-barras
+            [datos]="barras()"
+            [formato]="formatoBarras()"
+            [nombreValor]="nombreMetrica()"
+            [nombreGrupo]="nombreAgrupacion()"
+          />
+        </div>
+      </section>
+
+      <!-- Estado de los pagos de los préstamos activos -->
+      <section class="rounded-border border border-surface-200 p-5 lg:col-span-2 dark:border-surface-800">
+        <h2 class="text-lg font-semibold">Pagos de préstamos activos</h2>
+        <p class="mb-6 text-sm text-muted-color">Cuántos ya se cobraron, cuántos están por pagar (el siguiente pago de cada préstamo) y cuántos faltan.</p>
+        <app-barra-segmentada [segmentos]="estados()" />
+      </section>
+    </div>
+
+    <!-- Cobranza esperada de los próximos días -->
+    <section class="mt-6 rounded-border border border-surface-200 p-5 dark:border-surface-800">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold">Cobranza de los próximos {{ diasCobranza }} días</h2>
+          <p class="text-sm text-muted-color">{{ nombreMetricaCobranza() }} por día, de los pagos que aún no se cobran.</p>
+        </div>
+        <p-select
+          [formField]="formularioAnalisis.metricaCobranza"
+          [options]="metricasCobranza"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          ariaLabel="Qué analizar en la cobranza"
+          class="w-56"
+        />
+      </div>
+      <div class="mt-2">
+        <app-grafica-linea [datos]="cobranza()" [formato]="formatoCobranza()" [nombreValor]="nombreMetricaCobranza()" />
+      </div>
+    </section>
+  }
+</div>

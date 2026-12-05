@@ -1,0 +1,50 @@
+<div>
+  <h1 class="mb-6 text-2xl font-semibold">Componentes</h1>
+
+  <section class="rounded-lg border border-surface-200 p-4 sm:p-6 dark:border-surface-800">
+    <h2 class="mb-4 text-lg font-semibold">Validate Input</h2>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <app-validate-input etiqueta="Nombre">
+        <input pInputText fluid [formField]="formulario.nombre" />
+      </app-validate-input>
+
+      <app-validate-input etiqueta="Correo">
+        <input pInputText fluid type="email" [formField]="formulario.correo" />
+      </app-validate-input>
+
+      <app-validate-input etiqueta="Teléfono">
+        <input pInputText fluid type="tel" [formField]="formulario.telefono" />
+      </app-validate-input>
+
+      <app-validate-input etiqueta="RFC">
+        <input pInputText fluid [formField]="formulario.rfc" />
+      </app-validate-input>
+
+      <app-validate-input etiqueta="Código Postal">
+        <input pInputText fluid [formField]="formulario.codigoPostal" />
+      </app-validate-input>
+
+      <app-validate-input etiqueta="Monto">
+        <p-inputnumber [formField]="formulario.monto" mode="currency" currency="MXN" locale="es-MX" fluid />
+      </app-validate-input>
+
+      <app-validate-input etiqueta="Comentario">
+        <textarea pTextarea fluid rows="3" [formField]="formulario.comentario"></textarea>
+      </app-validate-input>
+
+      <app-validate-input etiqueta="Deshabilitado">
+        <input pInputText fluid [formField]="formulario.bloqueado" />
+      </app-validate-input>
+    </div>
+
+    <div class="mt-6 flex gap-2">
+      <button pButton type="button" (click)="validar()">Validar</button>
+      <button pButton type="button" severity="secondary" outlined (click)="limpiar()">
+        Limpiar
+      </button>
+    </div>
+
+    <pre class="mt-6 overflow-x-auto rounded bg-surface-100 p-3 text-xs dark:bg-surface-900">{{ modelo() | json }}</pre>
+  </section>
+</div>

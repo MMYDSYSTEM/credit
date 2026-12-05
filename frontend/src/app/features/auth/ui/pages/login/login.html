@@ -1,0 +1,74 @@
+<div class="relative flex min-h-svh items-center justify-center overflow-hidden bg-[#0a0b0f] px-6 text-white antialiased">
+  <!-- Luz ambiental: un halo cálido arriba y un brillo tenue abajo -->
+  <div aria-hidden="true" class="pointer-events-none absolute -top-56 left-1/2 size-[40rem] -translate-x-1/2 rounded-full bg-amber-200/[0.07] blur-3xl"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(255,255,255,0.05),transparent_55%)]"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
+
+  <main class="relative w-full max-w-sm">
+    <header class="mb-14 text-center">
+      <div class="mx-auto mb-8 flex size-12 items-center justify-center rounded-full border border-white/10">
+        <span class="font-serif text-xl italic text-amber-100/90">C</span>
+      </div>
+      <p class="text-[0.65rem] uppercase tracking-[0.5em] text-white/35">Créditos</p>
+      <h1 class="mt-4 font-serif text-[2.6rem] font-light leading-none tracking-tight">Bienvenido</h1>
+      <div class="mx-auto mt-6 h-px w-10 bg-gradient-to-r from-transparent via-amber-200/60 to-transparent"></div>
+      <p class="mt-6 text-sm font-light text-white/45">Ingresa tus credenciales para continuar</p>
+    </header>
+
+    <!-- autocomplete apagado: los datos guardados del navegador no deben tapar al usuario de prueba -->
+    <form class="space-y-9" novalidate autocomplete="off" (submit)="$event.preventDefault(); ingresar()">
+      <div>
+        <label for="usuario" class="text-[0.65rem] uppercase tracking-[0.3em] text-white/40">Usuario</label>
+        <input
+          id="usuario"
+          autocomplete="off"
+          [formField]="formulario.usuario"
+          class="mt-2 block w-full border-0 border-b border-white/15 bg-transparent px-0 py-3 text-lg font-light text-white caret-amber-200 outline-none transition-colors duration-300 placeholder:text-white/20 focus:border-amber-200/70"
+          placeholder="Tu usuario"
+        />
+        @if (formulario.usuario().touched() && formulario.usuario().invalid()) {
+          <p class="mt-2 text-xs font-light text-rose-300/80">{{ formulario.usuario().errors()[0].message }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="password" class="text-[0.65rem] uppercase tracking-[0.3em] text-white/40">Contraseña</label>
+        <div class="relative mt-2">
+          <input
+            id="password"
+            autocomplete="new-password"
+            [type]="mostrarPassword() ? 'text' : 'password'"
+            [formField]="formulario.password"
+            class="block w-full border-0 border-b border-white/15 bg-transparent py-3 pl-0 pr-20 text-lg font-light tracking-wide text-white caret-amber-200 outline-none transition-colors duration-300 placeholder:text-white/20 focus:border-amber-200/70"
+            placeholder="••••••••"
+          />
+          <button
+            type="button"
+            class="absolute inset-y-0 right-0 text-[0.65rem] uppercase tracking-[0.25em] text-white/35 transition-colors hover:text-amber-100"
+            [attr.aria-pressed]="mostrarPassword()"
+            (click)="mostrarPassword.set(!mostrarPassword())"
+          >
+            {{ mostrarPassword() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        @if (formulario.password().touched() && formulario.password().invalid()) {
+          <p class="mt-2 text-xs font-light text-rose-300/80">{{ formulario.password().errors()[0].message }}</p>
+        }
+      </div>
+
+      @if (error()) {
+        <p role="alert" class="text-center text-sm font-light text-rose-300/90">{{ error() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="group relative w-full overflow-hidden rounded-full bg-white py-4 text-[0.7rem] font-medium uppercase tracking-[0.4em] text-[#0a0b0f] transition-all duration-300 hover:bg-amber-50 hover:shadow-[0_0_40px_-8px_rgba(253,230,138,0.45)] disabled:cursor-wait disabled:opacity-60"
+        [disabled]="ingresando()"
+      >
+        {{ ingresando() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+
+    <footer class="mt-16 text-center text-[0.65rem] uppercase tracking-[0.3em] text-white/20">Acceso seguro · 2026</footer>
+  </main>
+</div>

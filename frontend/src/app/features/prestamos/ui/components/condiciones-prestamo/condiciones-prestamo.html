@@ -1,32 +1,34 @@
-@let p = prestamo();
-<section aria-labelledby="titulo-condiciones-prestamo" class="rounded-xl border border-surface-200 p-4 dark:border-surface-800">
-  <h2 id="titulo-condiciones-prestamo" class="mb-3 text-lg font-semibold">Condiciones</h2>
-  <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-    <dt class="text-muted-color">Monto</dt>
-    <dd class="text-right font-medium">{{ p.monto | currency: 'MXN' : 'symbol-narrow' }}</dd>
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  <app-validate-input etiqueta="Periodo" class="md:col-span-2 lg:col-span-1">
+    <p-select [formField]="campos().tipoPrestamo" [options]="tiposPrestamo" optionLabel="nombre" dataKey="id" fluid />
+  </app-validate-input>
 
-    <dt class="text-muted-color">Interés</dt>
-    <dd class="text-right font-medium">{{ p.tasaTexto }}</dd>
+  @if (campos().tipoPrestamo().value().id === tiposPrestamo[0].id) {
+    <app-validate-input etiqueta="Días De Préstamo">
+      <p-select [formField]="campos().plazoDiario" [options]="plazosDiarios" optionLabel="dias" dataKey="id" fluid />
+    </app-validate-input>
 
-    <dt class="text-muted-color">Tipo</dt>
-    <dd class="text-right font-medium">{{ p.tipoPrestamo }}</dd>
+    <div class="flex flex-col gap-1">
+      <label for="porcentaje" class="text-sm font-medium">{{ etiquetaPorcentaje() }}</label>
+      <input pInputText fluid id="porcentaje" [value]="porcentaje()" disabled />
+    </div>
 
-    <dt class="text-muted-color">Días de Cobro</dt>
-    <dd class="text-right font-medium">{{ p.diasCobro }}</dd>
+    <app-validate-input etiqueta="Nivel De Préstamo">
+      <p-select [formField]="campos().nivelPrestamo" [options]="nivelesPrestamo" optionLabel="nombre" dataKey="id" fluid />
+    </app-validate-input>
 
-    <dt class="text-muted-color">Pago</dt>
-    <dd class="text-right font-medium">{{ p.pago | currency: 'MXN' : 'symbol-narrow' }} {{ p.periodoPago }}</dd>
+    <div class="flex flex-col gap-1">
+      <label for="monto-maximo" class="text-sm font-medium">Monto Máximo</label>
+      <input pInputText fluid id="monto-maximo" [value]="montoMaximo()" disabled />
+    </div>
 
-    <dt class="text-muted-color">Plazo</dt>
-    <dd class="text-right font-medium">{{ p.plazo }} pagos@if (p.plazoTexto) { · {{ p.plazoTexto }}}</dd>
+    <app-validate-input etiqueta="Monto">
+      <p-inputnumber [formField]="campos().monto" mode="currency" currency="MXN" locale="es-MX" fluid />
+    </app-validate-input>
 
-    <dt class="text-muted-color">Entrega</dt>
-    <dd class="text-right font-medium">{{ p.fechaEntrega }}</dd>
-
-    <dt class="text-muted-color">Inicio</dt>
-    <dd class="text-right font-medium">{{ p.fechaInicio }}</dd>
-
-    <dt class="text-muted-color">Término</dt>
-    <dd class="text-right font-medium">{{ p.fechaTermino }}</dd>
-  </dl>
-</section>
+    <app-validate-input etiqueta="Fecha De Entrega">
+      <p-datepicker [formField]="campos().fechaEntrega" dateFormat="dd/mm/yy" showIcon iconDisplay="input" fluid />
+    </app-validate-input>
+  } @else {
+  }
+</div>

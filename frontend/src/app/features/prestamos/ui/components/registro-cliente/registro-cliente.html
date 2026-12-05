@@ -1,0 +1,27 @@
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  
+  <app-validate-input etiqueta="Nombre">
+    <input pInputText fluid [formField]="campos().nombre" />
+  </app-validate-input>
+
+  <app-validate-input etiqueta="Apellido Paterno">
+    <input pInputText fluid [formField]="campos().apellidoPaterno" />
+  </app-validate-input>
+
+  <app-validate-input etiqueta="Apellido Materno">
+    <input pInputText fluid [formField]="campos().apellidoMaterno" />
+  </app-validate-input>
+
+  <app-validate-input etiqueta="CURP">
+    <input pInputText fluid [formField]="campos().curp" />
+  </app-validate-input>
+
+  <app-validate-input etiqueta="RFC (Opcional)">
+    <input pInputText fluid [formField]="campos().rfc" />
+  </app-validate-input>
+
+  <app-validate-input etiqueta="Email (Opcional)">
+    <input pInputText fluid type="email" [formField]="campos().email" />
+  </app-validate-input> 
+  
+</div>

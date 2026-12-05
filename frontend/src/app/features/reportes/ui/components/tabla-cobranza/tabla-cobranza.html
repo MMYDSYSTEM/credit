@@ -1,0 +1,49 @@
+<p-table
+  [value]="filas()"
+  [loading]="cargando()"
+  [paginator]="true" [rows]="10" [showCurrentPageReport]="true" currentPageReportTemplate="{first} a {last} de {totalRecords}"
+  [tableStyle]="{ 'min-width': '40rem' }"
+>
+  <!-- Totales arriba de la tabla, resaltados -->
+  <ng-template #caption>
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-border border-2 border-primary bg-highlight px-4 py-3 text-lg font-bold">
+      <span>Total ({{ filas().length }} pagos)</span>
+      <span>{{ formatoMoneda.format(total()) }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #header>
+    <tr>
+      <th>Folio Préstamo</th>
+      <th>Cliente</th>
+      <th>NP</th>
+      <th>Fecha</th>
+      <th class="text-right">Pago</th>
+      <th>Estatus</th>
+      <th class="w-24 text-center">Acciones</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-fila>
+    <tr [class]="fila === seleccionada() ? 'font-semibold *:bg-orange-200! *:text-orange-950! *:border-y-2! *:border-orange-500!' : ''">
+      <td>{{ fila.prestamoId }}</td>
+      <td>{{ fila.cliente }}</td>
+      <td>{{ fila.numero }}</td>
+      <td>{{ formatoFecha.format(fila.fecha) }}</td>
+      <td class="text-right">{{ formatoMoneda.format(fila.pago) }}</td>
+      <td>{{ fila.estatus }}</td>
+      <td class="text-center">
+        <button pButton type="button" text rounded severity="secondary" aria-label="Ver detalle del pago" (click)="verDetalle.emit(fila)">
+          <svg data-p-icon="eye" pButtonIcon></svg>
+        </button>
+      </td>
+    </tr>
+  </ng-template>
+
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7" class="py-8 text-center text-muted-color">No hay pagos por cobrar.</td>
+    </tr>
+  </ng-template>
+</p-table>

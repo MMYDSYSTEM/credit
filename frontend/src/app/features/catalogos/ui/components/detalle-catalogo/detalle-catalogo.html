@@ -1,0 +1,20 @@
+<p-dialog
+  [header]="titulo()"
+  [(visible)]="visible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (registro(); as r) {
+    <dl class="grid gap-4 sm:grid-cols-2">
+      @for (columna of columnas(); track columna.etiqueta) {
+        <div>
+          <dt class="text-sm text-muted-color">{{ columna.etiqueta }}</dt>
+          <dd class="font-semibold">{{ columna.valor(r) }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</p-dialog>

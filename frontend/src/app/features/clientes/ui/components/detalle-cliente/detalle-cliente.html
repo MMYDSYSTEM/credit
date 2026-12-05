@@ -1,0 +1,30 @@
+<p-dialog
+  header="Detalle Del Cliente"
+  [(visible)]="visible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (cliente(); as c) {
+    <dl class="grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <dt class="text-sm text-muted-color">Nombre</dt>
+        <dd class="font-semibold">{{ nombreCompleto() }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted-color">CURP</dt>
+        <dd>{{ c.curp }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted-color">RFC</dt>
+        <dd>{{ c.rfc || 'Sin RFC' }}</dd>
+      </div>
+      <div class="sm:col-span-2">
+        <dt class="text-sm text-muted-color">Email</dt>
+        <dd>{{ c.email || 'Sin email' }}</dd>
+      </div>
+    </dl>
+  }
+</p-dialog>

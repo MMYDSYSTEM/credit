@@ -1,0 +1,50 @@
+<!-- Plantilla común de las páginas de catálogo; la lógica está en pagina-catalogo.ts -->
+<div>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ definicion.titulo }}</h1>
+      <p class="text-muted-color">{{ definicion.descripcion }}</p>
+    </div>
+
+    @if (!definicion.soloLectura) {
+      <button pButton type="button" size="large" class="shrink-0 whitespace-nowrap" (click)="agregar()">
+        <svg data-p-icon="plus" pButtonIcon></svg>
+        <span pButtonLabel>Agregar {{ definicion.singular }}</span>
+      </button>
+    }
+  </div>
+
+  <app-tabla-catalogo
+    [registros]="registros.value() ?? []"
+    [columnas]="definicion.columnas"
+    [cargando]="registros.isLoading()"
+    [conAcciones]="!definicion.soloLectura"
+    (ver)="ver($event)"
+    (editar)="editar($event)"
+    (eliminar)="pedirEliminar($event)"
+  />
+
+  <app-formulario-catalogo
+    [(visible)]="formularioVisible"
+    [titulo]="tituloFormulario()"
+    [campos]="definicion.campos"
+    [formulario]="formulario"
+    [opciones]="opciones.value() ?? {}"
+    [guardando]="guardando()"
+    (guardar)="guardar()"
+  />
+
+  <app-detalle-catalogo
+    [(visible)]="detalleVisible"
+    [titulo]="'Detalle De ' + definicion.singular"
+    [columnas]="definicion.columnas"
+    [registro]="seleccionado()"
+  />
+
+  <app-confirmar-eliminacion
+    [(visible)]="eliminarVisible"
+    [texto]="textoEliminar()"
+    [eliminando]="guardando()"
+    (confirmar)="confirmarEliminar()"
+  />
+</div>

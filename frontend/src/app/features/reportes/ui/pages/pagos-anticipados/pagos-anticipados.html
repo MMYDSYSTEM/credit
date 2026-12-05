@@ -1,0 +1,45 @@
+<div>
+  <h1 class="mb-1 text-2xl font-semibold">Pagos Anticipados</h1>
+  <p class="mb-4 text-muted-color">Pagos que caen en el festivo anticipado elegido y se cobran antes: el día por cobrar anterior, o al crear el préstamo si no hay uno.</p>
+
+  <!-- Filtros a la izquierda y Descargar Reporte a la derecha, arriba de la columna Acciones; en pantallas chicas baja -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <app-filtro-festivo
+      class="min-w-0 flex-1"
+      [campos]="formularioFiltro"
+      [festivos]="festivos.value() ?? []"
+      [etiquetaFecha]="etiquetaFecha"
+    />
+
+    <button
+      pButton
+      type="button"
+      severity="success"
+      size="large"
+      class="shrink-0 whitespace-nowrap"
+      [disabled]="!pagos.value()?.length"
+      (click)="descargarExcel()"
+    >
+      <svg data-p-icon="file-excel" pButtonIcon></svg>
+      <span pButtonLabel>Descargar Reporte</span>
+    </button>
+  </div>
+
+  <app-tabla-pagos-festivo
+    [filas]="pagos.value() ?? []"
+    [cargando]="pagos.isLoading()"
+    [etiquetaCobro]="etiquetaCobro"
+    [textoVacio]="filtro().festivo ? 'No hay pagos en esta fecha.' : 'Selecciona una fecha.'"
+    [seleccionada]="pagoSeleccionado()"
+    (verDetalle)="verDetalle($event)"
+  />
+
+  <app-detalle-pago
+    titulo="Detalle Del Préstamo"
+    [(visible)]="detalleVisible"
+    [datos]="datosDelPago()"
+    [numerosResaltados]="numerosResaltados()"
+    [prestamo]="prestamoDelPago.value()"
+    [cargando]="prestamoDelPago.isLoading()"
+  />
+</div>

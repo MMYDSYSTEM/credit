@@ -1,0 +1,61 @@
+/*
+ * Estilos comunes de las gráficas SVG del dashboard. Los colores de serie (--serie-1…) los define la página;
+ * la superficie y los textos salen de los tokens de PrimeNG para respetar el modo claro y oscuro.
+ */
+.rejilla {
+  stroke: var(--p-content-border-color);
+  stroke-width: 1;
+}
+
+.linea-base {
+  stroke: var(--p-text-muted-color);
+  stroke-width: 1;
+}
+
+.texto-eje {
+  fill: var(--p-text-muted-color);
+  font-size: 12px;
+}
+
+.texto-valor {
+  fill: var(--p-text-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.barra {
+  fill: var(--serie-1);
+  transition: opacity 150ms;
+}
+
+.barra.atenuada {
+  opacity: 0.35;
+}
+
+.linea {
+  fill: none;
+  stroke: var(--serie-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cruz {
+  stroke: var(--p-text-muted-color);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Marcador con anillo del color de la superficie */
+.marcador {
+  fill: var(--serie-1);
+  stroke: var(--p-content-background);
+  stroke-width: 2;
+}
+
+.tooltip {
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  border: 1px solid var(--p-content-border-color);
+  white-space: nowrap;
+}

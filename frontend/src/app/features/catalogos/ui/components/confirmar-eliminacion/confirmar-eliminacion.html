@@ -1,0 +1,16 @@
+<p-dialog
+  header="Confirmar Eliminación"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '28rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <p>{{ texto() }}</p>
+  <p class="mt-2 text-sm text-muted-color">Esta acción no se puede deshacer.</p>
+
+  <ng-template #footer>
+    <button pButton type="button" severity="secondary" outlined (click)="visible.set(false)">Cancelar</button>
+    <button pButton type="button" severity="danger" [disabled]="eliminando()" (click)="confirmar.emit()">Eliminar</button>
+  </ng-template>
+</p-dialog>

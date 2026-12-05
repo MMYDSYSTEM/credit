@@ -1,39 +1,71 @@
-@if (prestamo(); as p) {
-<a [routerLink]="['/prestamos/cliente', p.clienteId]"
-  class="mb-4 inline-flex items-center gap-1 text-sm text-primary hover:underline">
-  <svg data-p-icon="arrow-left" class="size-3"></svg> Préstamos de {{ p.clienteNombre }}
-</a>
+<div>
+  @if (prestamo.isLoading()) {
+    <p class="text-muted-color">Cargando…</p>
+  } @else if (prestamo.error()) {
+    <p class="text-muted-color">No se pudo cargar el préstamo.</p>
+  } @else if (prestamo.value(); as p) {
+    <a pButton [routerLink]="['/clientes', p.clienteId, 'prestamos']" text severity="secondary" class="mb-4">
+      ← Volver A Préstamos Del Cliente
+    </a>
+    <h1 class="mb-6 text-2xl font-semibold">Préstamo {{ p.id }}</h1>
 
-<header class="mb-6">
-  <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-xl font-semibold sm:text-2xl">Préstamo {{ p.folio }}</h1>
-    <p-tag [value]="p.estadoEtiqueta" [severity]="p.estadoSeveridad" />
-  </div>
-  <p class="mt-1 text-sm text-muted-color">
-    {{ p.clienteNombre }} · Cobro: {{ p.diasCobro }} · Entrega {{ p.fechaEntrega }}
-  </p>
-</header>
+    <section class="mb-6">
+      <h2 class="mb-3 text-lg font-semibold">Datos Del Cliente</h2>
+      <dl class="grid gap-4 rounded-border border border-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="text-sm text-muted-color">Nombre</dt>
+          <dd>{{ nombreCliente() }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">CURP</dt>
+          <dd>{{ p.cliente.curp }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">RFC</dt>
+          <dd>{{ p.cliente.rfc || 'Sin RFC' }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">Email</dt>
+          <dd>{{ p.cliente.email || 'Sin email' }}</dd>
+        </div>
+      </dl>
+    </section>
 
-@if (error()) {
-<p role="alert" class="mb-4 text-sm text-red-600 dark:text-red-400">{{ error() }}</p>
-}
+    <section class="mb-6">
+      <h2 class="mb-3 text-lg font-semibold">Datos Del Préstamo</h2>
+      <dl class="grid gap-4 rounded-border border border-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <dt class="text-sm text-muted-color">Estatus</dt>
+          <dd class="font-semibold">{{ p.estatus.nombre }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">Fecha De Creación</dt>
+          <dd>{{ formatoFecha.format(p.fechaCreacion) }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">Tipo</dt>
+          <dd>{{ p.prestamo.tipoPrestamo.nombre }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">Nivel</dt>
+          <dd>{{ p.prestamo.nivelPrestamo.nombre }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">Monto</dt>
+          <dd>{{ formatoMoneda.format(p.prestamo.monto ?? 0) }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">Fecha De Entrega</dt>
+          <dd>{{ p.prestamo.fechaEntrega ? formatoFecha.format(p.prestamo.fechaEntrega) : '' }}</dd>
+        </div>
+      </dl>
+    </section>
 
-<div class="grid gap-6 lg:grid-cols-3">
-  <div class="flex min-w-0 flex-col gap-6 lg:col-span-2">
-    <app-resumen-prestamo [prestamo]="p" />
-    <app-tabla-amortizaciones-prestamo [amortizaciones]="p.amortizaciones" />
-  </div>
-
-  <!-- En móvil esta columna pasa debajo de la tabla -->
-  <aside class="flex flex-col gap-6">
-    <app-condiciones-prestamo [prestamo]="p" />
-  </aside>
+    <section>
+      <h2 class="mb-3 text-lg font-semibold">Tabla De Amortización</h2>
+      <app-tabla-amortizacion [prestamo]="p.prestamo" [amortizaciones]="p.amortizaciones" />
+    </section>
+  } @else {
+    <p class="text-muted-color">El préstamo no existe.</p>
+  }
 </div>
-} @else if (error()) {
-<div class="flex flex-col items-start gap-3">
-  <p role="alert" class="text-red-600 dark:text-red-400">{{ error() }}</p>
-  <button pButton type="button" severity="secondary" (click)="recargar()">Reintentar</button>
-</div>
-} @else {
-<p role="status" class="text-muted-color">Cargando préstamo…</p>
-}

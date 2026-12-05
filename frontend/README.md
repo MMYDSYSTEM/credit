@@ -75,11 +75,56 @@ la estructura porque cambian el comportamiento (sección 8.4, paso 5); cada una 
       solo mientras se envía y, al pulsarlo con errores, marcar los campos como tocados.
 - [ ] **Signal Forms (sección 5.5).** El formulario de registro usa Reactive Forms por la excepción 2;
       migrarlo requiere una tarea aprobada.
-- [ ] **Formas de Angular 22 (sección 1.1).** Se mantienen `@Injectable`, `changeDetection: OnPush` explícito
-      y `withFetch()`; migrar a `@Service()`, OnPush por defecto y `provideHttpClient()` en una tarea dedicada.
+- [ ] **Formas de Angular 22 (sección 1.1).** Ya se usa `@Service()`. Se mantienen `changeDetection: OnPush`
+      explícito y `withFetch()`; migrar a OnPush por defecto y `provideHttpClient()` en una tarea dedicada.
 - [ ] **Lint.** El proyecto no tiene lint. Agregar ESLint y una regla de límites entre carpetas
       (Sheriff o `eslint-plugin-boundaries`) para comprobar la sección 4 automáticamente.
 - [ ] **Presupuesto del bundle inicial.** La build avisa 575 kB contra un límite de 500 kB.
+
+### Tabla de amortización
+
+Detalles pendientes de `features/prestamos/ui/components/tabla-amortizacion`. Ya funcionan: inhábiles,
+anticipados, recorridos, días agregados (Omitido), `npPadre`, títulos por tipo de día, totales de días y el
+aviso de pago inicial.
+
+**Prioridad alta (afectan lo que se cobra o se muestra)**
+
+- [ ] **Redondeo a centavos.** Con 45 días el pago es $57.777…: 45 × $57.78 = $2,600.10 en pantalla contra un
+      total de $2,600.00. Igual con capital e interés. Decidir dónde va la diferencia (lo usual: el último pago).
+- [ ] **"Total de días" no coincide con las filas.** La tarjeta muestra los días del plazo (30), pero la tabla
+      puede tener más filas por los días agregados (34). Mostrar los días de cobro reales o la fecha del último pago.
+- [ ] **Validación del formulario desactivada.** En `asignar-prestamo.ts` la línea
+      `//if (seccion().invalid()) return;` está comentada: se llega a la tabla sin monto y todo sale en $0.00.
+- [ ] **Fecha de entrega contra día de creación.** El anticipado sin día anterior se cobra "al crear el préstamo",
+      pero la tabla usa la fecha de entrega, que el selector permite cambiar. Definir si la entrega siempre es hoy.
+
+**Prioridad media (reglas sin definir)**
+
+- [ ] **Varios pagos en un mismo día.** Un día puede recibir el inhábil anterior y el anticipado siguiente
+      (p. ej. $240.00). Definir si hay un límite por día.
+- [ ] **Varios anticipados sin día anterior.** Se cobran todos al crear el préstamo; confirmar si se permite.
+      El aviso dice "del pago anticipado" en singular aunque liste varias fechas.
+- [ ] **El anticipado Por pagar se muestra en su propia fecha.** Se cobra al crear el préstamo, pero la fila
+      aparece en la fecha del festivo; solo el aviso lo explica.
+- [ ] **Préstamo semanal.** `generarTabla` devuelve una tabla vacía para todo lo que no sea Diario.
+- [ ] **Columna Extra.** Siempre vale $0.00; definir qué representa (recargos, abonos…).
+- [ ] **Días omitidos en domingo.** Un día agregado que cae en domingo dice "Omitido" y no "Inhábil",
+      porque los días agregados no guardan el motivo.
+
+**Prioridad baja (limpieza y consistencia)**
+
+- [ ] **Código sin uso o desactualizado en `tabla-amortizacion.ts`.** `VIERNES = 6` no se usa (y 6 es sábado);
+      `establecerPagado` espera al registro de cobros; el comentario de `crearFilas` dice que las filas
+      sobrantes se filtran y ningún paso lo hace; `calcularTotalInhabilesFestivos` está entre los métodos de marcar.
+- [ ] **Campos de más en el modelo.** `inhabilSumado` siempre es igual a `inhabil`; `pago`, `capital`, `interes`
+      y `extra` admiten `null` aunque nunca lo reciben, lo que obliga a usar `?? 0`.
+- [ ] **Catálogos.** `TIPO_ANTICIPADO`, `TIPO_RECORRIDO` y `TIPOS_PRESTAMO[0]` son constantes por registro;
+      `estatusPago()` busca por nombre; `DIAS_FESTIVOS` tiene dos `id: 2` y descripciones que no corresponden
+      a las fechas; `esAnual` funciona al revés de su nombre (con `true` vale solo en su año).
+- [ ] **Pruebas automáticas.** Crear `tabla-amortizacion.spec.ts` con los escenarios usados para validar
+      (inhábil al final, anticipado sin día anterior, recorrido en día agregado, cruce de año, 45 días).
+
+**Orden sugerido:** pruebas → redondeo → validación → fecha de entrega y "Total de días" → limpieza → reglas de negocio.
 
 ## Instrucciones
 # Arquitectura del frontend Angular
@@ -111,6 +156,7 @@ Este documento está escrito para **Angular 22** (TypeScript 6, Node 22 o superi
 | Tema | Angular 22 o superior | Angular 20–21 o proyecto que ya usa la forma anterior |
 |---|---|---|
 | Servicios | `@Service()` con dependencias por `inject()` | `@Injectable({ providedIn: 'root' })` |
+| Servicios o stores provistos en una página o ruta | `@Service({ autoProvided: false })` y declararlo en `providers` | `@Injectable()` |
 | Detección de cambios | OnPush es el valor por defecto: NO escribir `changeDetection` | Escribir `changeDetection: ChangeDetectionStrategy.OnPush` |
 | Componentes que necesitan el comportamiento anterior | `ChangeDetectionStrategy.Eager` (solo código heredado; no usar en código nuevo) | `ChangeDetectionStrategy.Default` |
 | Lectura de datos | `httpResource()` o `rxResource()` (sección 5.3) | `Observable` del servicio con `subscribe`, o `toSignal()` |
@@ -239,6 +285,14 @@ core           → shared
 5. Ningún archivo DEBE usar rutas relativas que suban más de 3 niveles (`../../../../`).
    Si pasa, probablemente está en el lugar equivocado.
 
+### 4.3 Excepciones vigentes
+
+| Quién importa | Qué importa de otra funcionalidad | Por qué | Cómo se quita |
+|---|---|---|---|
+| `reportes/ui/components/detalle-pago` | `TablaAmortizacion` y el tipo `PrestamoGuardado` de `prestamos` | El detalle del pago en Lista Cobranza muestra la misma tabla de amortización que préstamos | Si una tercera funcionalidad la usa, mover la tabla y sus cálculos a `shared/` |
+| `reportes/ui/pages/lista-cobranza`, `pagos-anticipados` y `pagos-recorridos` | `PrestamosService.obtener` | Piden el préstamo del registro con el mismo `GET /api/prestamos/:id` | Al conectar la API, `ReportesService` puede llamar ese endpoint por su cuenta |
+| `reportes/data/reportes.service` | Catálogo `DIAS_FESTIVOS` de `prestamos` | Las listas desplegables de Pagos Anticipados y Recorridos usan los mismos festivos que la tabla de amortización | Al conectar la API, se piden a `GET /api/dias-festivos?tipo=…` |
+
 ---
 
 ## 5. Reglas por tipo de archivo
@@ -290,6 +344,19 @@ core           → shared
 - **Modelo:** solo `interface` y `type`. Sin clases con lógica.
 - **Store** (`<nombre>.store.ts`): SOLO cuando dos o más pantallas o piezas comparten el mismo estado.
   Usa `signal()` y `computed()`. Si el estado es de una sola pantalla, vive en la página.
+  Si se provee en una página o ruta (no en root), se decora con `@Service({ autoProvided: false })`
+  (`@Injectable()` en versiones anteriores) y se declara en el `providers` de esa página o ruta.
+
+  ```ts
+  @Service({ autoProvided: false })
+  export class CreditoDetalleStore {
+    private readonly service = inject(CreditosService);
+    // ...
+  }
+
+  // En la página o en <funcionalidad>.routes.ts
+  providers: [CreditoDetalleStore]
+  ```
 - **Cálculos** (`<tema>.calculos.ts`): funciones puras, sin Angular.
 - **Validadores** (`<tema>.validadores.ts`): funciones de validación de Signal Forms.
   Solo en las excepciones de la sección 5.5 se escriben como `ValidatorFn` de Reactive Forms. Ver sección 5.6.
@@ -422,6 +489,19 @@ features/creditos/ui/pages/nuevo-credito/         # envía monto, tasa y plazo; 
 - Visibilidad: `protected readonly` para lo que usa la plantilla, `private readonly` para lo inyectado,
   `readonly` público solo para `input()`, `output()` y `model()`.
 - Usar una sola convención en todo el proyecto. Si el proyecto ya usa sufijos (`.component.ts`), mantenerlos.
+- **Botones:** usar la directiva `<button pButton>` de PrimeNG, NO el componente `<p-button>`.
+  Siempre con `type` explícito (`type="button"`, o `type="submit"` solo para enviar un formulario).
+  La etiqueta va como texto directo dentro del botón (`pButtonLabel` está deprecado)
+  y el ícono en `<svg data-p-icon="…" pButtonIcon>` (`@primeicons/angular`).
+  Un botón solo con ícono DEBE llevar `aria-label`.
+
+  ```html
+  <button pButton type="button" (click)="guardar()">Guardar</button>
+
+  <button pButton type="button" text rounded severity="secondary" aria-label="Editar">
+    <svg data-p-icon="pencil" pButtonIcon></svg>
+  </button>
+  ```
 
 ---
 

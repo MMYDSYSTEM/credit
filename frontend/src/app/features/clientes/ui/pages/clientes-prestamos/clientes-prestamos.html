@@ -1,0 +1,64 @@
+<div>
+  <h1 class="mb-6 text-2xl font-semibold">Clientes</h1>
+
+  @if (clienteIdCreado) {
+    <app-mensaje class="mb-4 block" [texto]="textoPrestamoCreado()" />
+  }
+
+  <p-table
+    [value]="clientes.value() ?? []"
+    dataKey="id"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first}–{last} De {totalRecords}"
+    [tableStyle]="{ 'min-width': '50rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Nombre</th>
+        <th>CURP</th>
+        <th>RFC</th>
+        <th class="w-40 text-center">Acciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-cliente>
+      <tr [class.bg-highlight]="cliente.id === clienteIdCreado">
+        <td>{{ cliente.nombre }} {{ cliente.apellidoPaterno }} {{ cliente.apellidoMaterno }}</td>
+        <td>{{ cliente.curp }}</td>
+        <td>{{ cliente.rfc }}</td>
+        <td>
+          <div class="flex justify-center gap-1">
+            <button pButton type="button" text rounded severity="secondary" aria-label="Ver" (click)="verDetalle(cliente)">
+              <svg data-p-icon="eye" pButtonIcon></svg>
+            </button>
+            <button pButton type="button" text rounded severity="secondary" aria-label="Editar" (click)="editar(cliente)">
+              <svg data-p-icon="pencil" pButtonIcon></svg>
+            </button>
+            <a pButton [routerLink]="['/clientes', cliente.id, 'prestamos']" text rounded severity="secondary" aria-label="Préstamos">
+              <svg data-p-icon="wallet" pButtonIcon></svg>
+            </a>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4" class="py-8 text-center text-surface-500">No Hay Clientes Registrados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <app-detalle-cliente [cliente]="clienteSeleccionado()" [(visible)]="detalleVisible" />
+
+  <app-editar-cliente
+    [campos]="formularioEditar"
+    [(visible)]="editarVisible"
+    [guardando]="guardandoEdicion()"
+    (guardar)="guardarEdicion()"
+    (cancelar)="editarVisible.set(false)"
+  />
+</div>

@@ -1,0 +1,39 @@
+<p-dialog
+  header="Editar Cliente"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '40rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <app-validate-input etiqueta="Nombre">
+      <input pInputText fluid [formField]="campos().nombre" />
+    </app-validate-input>
+
+    <app-validate-input etiqueta="Apellido Paterno">
+      <input pInputText fluid [formField]="campos().apellidoPaterno" />
+    </app-validate-input>
+
+    <app-validate-input etiqueta="Apellido Materno">
+      <input pInputText fluid [formField]="campos().apellidoMaterno" />
+    </app-validate-input>
+
+    <app-validate-input etiqueta="CURP">
+      <input pInputText fluid [formField]="campos().curp" />
+    </app-validate-input>
+
+    <app-validate-input etiqueta="RFC (Opcional)">
+      <input pInputText fluid [formField]="campos().rfc" />
+    </app-validate-input>
+
+    <app-validate-input etiqueta="Email (Opcional)">
+      <input pInputText fluid type="email" [formField]="campos().email" />
+    </app-validate-input>
+  </div>
+
+  <ng-template #footer>
+    <button pButton type="button" severity="secondary" outlined (click)="cancelar.emit()">Cancelar</button>
+    <button pButton type="button" [disabled]="guardando() || campos()().invalid()" (click)="guardar.emit()">Guardar</button>
+  </ng-template>
+</p-dialog>

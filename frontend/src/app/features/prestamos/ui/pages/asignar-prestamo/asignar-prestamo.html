@@ -1,0 +1,47 @@
+<div>
+  <h1 class="mb-6 text-2xl font-semibold">Asignar Préstamo</h1>
+
+  <p-stepper [value]="paso()" [linear]="true">
+    <p-step-list>
+      <p-step [value]="1">Registro Del Cliente</p-step>
+      <p-step [value]="2">Condiciones De Préstamo</p-step>
+      <p-step [value]="3">Tabla De Amortización</p-step>
+    </p-step-list>
+
+    <p-step-panels>
+      <p-step-panel [value]="1">
+        <ng-template #content>
+          <app-registro-cliente [campos]="formulario.cliente" />
+        </ng-template>
+      </p-step-panel>
+
+      <p-step-panel [value]="2">
+        <ng-template #content>
+          <app-condiciones-prestamo [campos]="formulario.prestamo" />
+        </ng-template>
+      </p-step-panel>
+
+      <p-step-panel [value]="3">
+        <ng-template #content>
+          <app-tabla-amortizacion [prestamo]="formulario.prestamo().value()" [amortizaciones]="tablaEstimada()" />
+        </ng-template>
+      </p-step-panel>
+    </p-step-panels>
+  </p-stepper>
+
+  <div class="mt-6 flex justify-between gap-2">
+    @if (paso() > 1) {
+      <button pButton type="button" severity="secondary" outlined (click)="anterior()">
+        Anterior
+      </button>
+    } @else {
+      <span></span>
+    }
+
+    @if (paso() < ultimoPaso) {
+      <button pButton type="button" (click)="siguiente()">Siguiente</button>
+    } @else {
+      <button pButton type="button" [disabled]="guardando()" (click)="guardar()">Guardar</button>
+    }
+  </div>
+</div>

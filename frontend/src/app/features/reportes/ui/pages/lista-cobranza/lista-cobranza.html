@@ -1,0 +1,36 @@
+<div>
+  <h1 class="mb-6 text-2xl font-semibold">Lista De Cobranza</h1>
+
+  <!-- Búsqueda a la izquierda y Descargar Excel a la derecha, arriba de la columna Acciones; en pantallas chicas baja -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <app-filtro-reporte class="min-w-0 flex-1" [campos]="formularioFiltro" />
+
+    <button
+      pButton
+      type="button"
+      severity="success"
+      size="large"
+      class="shrink-0 whitespace-nowrap"
+      [disabled]="!cobranza.value()?.length"
+      (click)="descargarExcel()"
+    >
+      <svg data-p-icon="file-excel" pButtonIcon></svg>
+      <span pButtonLabel>Descargar Reporte</span>
+    </button>
+  </div>
+
+  <app-tabla-cobranza
+    [filas]="cobranza.value() ?? []"
+    [cargando]="cobranza.isLoading()"
+    [seleccionada]="pagoSeleccionado()"
+    (verDetalle)="verDetalle($event)"
+  />
+
+  <app-detalle-pago
+    [(visible)]="detalleVisible"
+    [datos]="datosDelPago()"
+    [numerosResaltados]="numerosResaltados()"
+    [prestamo]="prestamoDelPago.value()"
+    [cargando]="prestamoDelPago.isLoading()"
+  />
+</div>

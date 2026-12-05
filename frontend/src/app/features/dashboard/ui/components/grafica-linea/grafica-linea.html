@@ -1,0 +1,75 @@
+<div class="flex justify-end">
+  <button type="button" class="text-sm text-muted-color underline-offset-4 hover:underline" (click)="verTabla.set(!verTabla())">
+    {{ verTabla() ? 'Ver gráfica' : 'Ver tabla' }}
+  </button>
+</div>
+
+@if (verTabla()) {
+  <div class="mt-2 max-h-72 overflow-y-auto">
+    <table class="w-full text-sm">
+      <thead class="sticky top-0 bg-surface-0 dark:bg-surface-900">
+        <tr class="border-b border-surface-200 text-left text-muted-color dark:border-surface-800">
+          <th class="py-2 font-medium">Día</th>
+          <th class="py-2 text-right font-medium">{{ nombreValor() }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of puntos(); track p.fechaLarga) {
+          <tr class="border-b border-surface-100 dark:border-surface-800">
+            <td class="py-2 capitalize">{{ p.fechaLarga }}</td>
+            <td class="py-2 text-right tabular-nums">{{ p.texto }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="relative">
+    <svg [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" class="block h-auto w-full" role="img" [attr.aria-label]="nombreValor() + ' por día'">
+      @for (m of marcas(); track m) {
+        <line [attr.x1]="margen.izquierda" [attr.x2]="ancho - margen.derecha" [attr.y1]="y(m)" [attr.y2]="y(m)" class="rejilla" />
+        <text [attr.x]="margen.izquierda - 10" [attr.y]="y(m)" text-anchor="end" dominant-baseline="middle" class="texto-eje">{{ corto(m) }}</text>
+      }
+      <line [attr.x1]="margen.izquierda" [attr.x2]="ancho - margen.derecha" [attr.y1]="base" [attr.y2]="base" class="linea-base" />
+
+      @for (p of puntos(); track p.fechaLarga) {
+        @if (p.conFecha) {
+          <text [attr.x]="p.x" [attr.y]="base + 22" text-anchor="middle" class="texto-eje">{{ p.fecha }}</text>
+        }
+      }
+
+      <path [attr.d]="ruta()" class="linea" />
+
+      @if (activo() !== null) {
+        @let p = puntos()[activo()!];
+        <line [attr.x1]="p.x" [attr.x2]="p.x" [attr.y1]="margen.arriba" [attr.y2]="base" class="cruz" />
+        <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" class="marcador" />
+      }
+
+      <!-- Áreas de cursor: una columna por día, del ancho de la separación entre puntos -->
+      @for (p of puntos(); track p.fechaLarga; let i = $index) {
+        <rect
+          [attr.x]="p.x - (puntos()[1] ? (puntos()[1].x - puntos()[0].x) / 2 : 8)"
+          [attr.y]="margen.arriba"
+          [attr.width]="puntos()[1] ? puntos()[1].x - puntos()[0].x : 16"
+          [attr.height]="base - margen.arriba"
+          fill="transparent"
+          (mouseenter)="activo.set(i)"
+          (mouseleave)="activo.set(null)"
+        />
+      }
+    </svg>
+
+    @if (activo() !== null) {
+      @let p = puntos()[activo()!];
+      <div
+        class="tooltip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+12px)] rounded-border px-3 py-2 text-sm shadow-lg"
+        [style.left.%]="porcentajeX(p.x)"
+        [style.top.%]="porcentajeY(p.y)"
+      >
+        <p class="capitalize text-muted-color">{{ p.fechaLarga }}</p>
+        <p class="font-semibold tabular-nums">{{ p.texto }}</p>
+      </div>
+    }
+  </div>
+}

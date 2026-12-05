@@ -1,0 +1,92 @@
+@if (conResumen() && amortizaciones().length) {
+  <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total de días</dt>
+      <dd class="text-xl font-semibold">{{ prestamo().plazoDiario.dias }}</dd>
+    </div>
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Porcentaje de interés</dt>
+      <dd class="text-xl font-semibold">{{ prestamo().plazoDiario.porcentaje }}%</dd>
+    </div>
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total a pagar</dt>
+      <dd class="text-xl font-semibold">{{ moneda(pagoTotal()) }}</dd>
+    </div>
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total capital</dt>
+      <dd class="text-xl font-semibold">{{ moneda(capitalTotal()) }}</dd>
+    </div>
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total interés</dt>
+      <dd class="text-xl font-semibold">{{ moneda(interesTotal()) }}</dd>
+    </div>
+  </dl>
+}
+
+@if (conResumen() && pagosPorPagar().length) {
+  <app-mensaje class="mb-4 block" [texto]="textoPagoInicial()" [cerrable]="false" />
+}
+
+<p-table [value]="amortizaciones()" [tableStyle]="{ 'min-width': '40rem' }">
+  <ng-template #header>
+    <tr>
+      <th scope="col">NP</th>
+      <th scope="col">Fecha</th>
+      <th scope="col">Día</th>
+      <th scope="col" class="text-right">Pago</th>
+      <th scope="col" class="text-right">Capital</th>
+      <th scope="col" class="text-right">Interés</th>
+      <th scope="col" class="text-right">Extra</th>
+      <th scope="col">Estatus</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-amortizacion>
+    <tr
+      [class]="numerosResaltados().includes(amortizacion.numero) ? 'font-semibold *:bg-orange-200! *:text-orange-950! *:border-y-2! *:border-orange-500!' : ''"
+      [attr.data-resaltado]="numerosResaltados().includes(amortizacion.numero) ? '' : null"
+    >
+      <td>{{ amortizacion.numero }}</td>
+      <td>{{ formatoFecha.format(amortizacion.fecha) }}</td>
+      <td class="capitalize">{{ formatoDia.format(amortizacion.fecha) }}</td>
+      @if (titulo(amortizacion)) {
+        <td colspan="5" class="text-color">{{ titulo(amortizacion) }}</td>
+      } @else {
+        <td class="text-right">{{ moneda(amortizacion.pago) }}</td>
+        <td class="text-right">{{ moneda(amortizacion.capital) }}</td>
+        <td class="text-right">{{ moneda(amortizacion.interes) }}</td>
+        <td class="text-right">{{ moneda(amortizacion.extra) }}</td>
+        <td>{{ amortizacion.estatus.nombre }}</td>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #footer>
+    <!-- Fila de totales resaltada: fondo del color principal y línea superior; "!" gana al estilo de PrimeNG -->
+    <tr class="text-lg font-bold *:bg-highlight! *:border-t-2! *:border-primary!">
+      <td colspan="3">Totales</td>
+      <td class="text-right">{{ moneda(totales().pago) }}</td>
+      <td class="text-right">{{ moneda(totales().capital) }}</td>
+      <td class="text-right">{{ moneda(totales().interes) }}</td>
+      <td class="text-right">{{ moneda(totales().extra) }}</td>
+      <td></td>
+    </tr>
+  </ng-template>
+</p-table>
+
+@if (conResumen() && amortizaciones().length) {
+  <dl class="mt-4 grid grid-cols-3 gap-4">
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total inhábiles</dt>
+      <dd class="text-xl font-semibold">{{ totalesDias().totalInhabiles }}</dd>
+    </div>
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total anticipados</dt>
+      <dd class="text-xl font-semibold">{{ totalesDias().totalAnticipados }}</dd>
+    </div>
+    <div class="rounded-border border border-surface p-4">
+      <dt class="text-sm text-muted-color">Total recorridos</dt>
+      <dd class="text-xl font-semibold">{{ totalesDias().totalRecorridos }}</dd>
+    </div>
+  </dl>
+}

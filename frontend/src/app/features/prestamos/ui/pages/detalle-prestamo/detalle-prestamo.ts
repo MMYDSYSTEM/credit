@@ -1,47 +1,33 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, untracked } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ArrowLeft } from '@primeicons/angular/arrow-left';
 import { ButtonDirective } from 'primeng/button';
-import { Tag } from 'primeng/tag';
-import { PrestamoDetalleStore } from '../../../data/prestamo-detalle.store';
-import { CondicionesPrestamo } from '../../components/condiciones-prestamo/condiciones-prestamo';
-import { ResumenPrestamo } from '../../components/resumen-prestamo/resumen-prestamo';
-import { TablaAmortizacionesPrestamo } from '../../components/tabla-amortizaciones-prestamo/tabla-amortizaciones-prestamo';
+import { formatoFecha, formatoMoneda } from '../../../../../shared/data/formatos';
+import { PrestamosService } from '../../../data/prestamos.service';
+import { TablaAmortizacion } from '../../components/tabla-amortizacion/tabla-amortizacion';
 
-/** Página de la ruta prestamos/:id. */
+/** Detalle de un préstamo guardado: /prestamos/:prestamoId */
 @Component({
   selector: 'app-detalle-prestamo',
-  imports: [
-    RouterLink,
-    ButtonDirective,
-    Tag,
-    ArrowLeft,
-    ResumenPrestamo,
-    TablaAmortizacionesPrestamo,
-    CondicionesPrestamo,
-  ],
-  providers: [PrestamoDetalleStore],
+  imports: [RouterLink, ButtonDirective, TablaAmortizacion],
   templateUrl: './detalle-prestamo.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DetallePrestamo {
-  /** Llega del parámetro :id con withComponentInputBinding(). */
-  readonly id = input.required<string>();
+  private readonly prestamosService = inject(PrestamosService);
 
-  private readonly consultar = inject(PrestamoDetalleStore);
+  /** Parámetro de la ruta; llega como texto y se convierte a número. */
+  readonly prestamoId = input.required({ transform: numberAttribute });
 
-  protected readonly prestamo = this.consultar.prestamo;
-  protected readonly cargando = this.consultar.cargando;
-  protected readonly error = this.consultar.error;
+  protected readonly prestamo = rxResource({
+    params: () => this.prestamoId(),
+    stream: ({ params: id }) => this.prestamosService.obtener(id),
+  });
 
-  constructor() {
-    effect(() => {
-      const id = this.id();
-      untracked(() => this.consultar.cargar(id));
-    });
-  }
+  protected readonly nombreCliente = computed(() => {
+    const c = this.prestamo.value()?.cliente;
+    return c ? `${c.nombre} ${c.apellidoPaterno} ${c.apellidoMaterno}` : '';
+  });
 
-  protected recargar(): void {
-    this.consultar.cargar(this.id());
-  }
+  protected readonly formatoFecha = formatoFecha;
+  protected readonly formatoMoneda = formatoMoneda;
 }

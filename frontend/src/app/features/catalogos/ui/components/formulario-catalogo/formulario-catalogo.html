@@ -1,0 +1,59 @@
+<p-dialog
+  [header]="titulo()"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <form class="grid gap-4" (submit)="$event.preventDefault(); guardar.emit()">
+    @for (c of campos(); track c.clave) {
+      @switch (c.tipo) {
+        @case ('texto') {
+          <app-validate-input [etiqueta]="c.etiqueta">
+            <input pInputText fluid [formField]="campoTexto(c.clave)" />
+          </app-validate-input>
+        }
+        @case ('numero') {
+          <app-validate-input [etiqueta]="c.etiqueta">
+            <p-inputnumber [formField]="campoNumero(c.clave)" [useGrouping]="false" fluid />
+          </app-validate-input>
+        }
+        @case ('moneda') {
+          <app-validate-input [etiqueta]="c.etiqueta">
+            <p-inputnumber [formField]="campoNumero(c.clave)" mode="currency" currency="MXN" locale="es-MX" fluid />
+          </app-validate-input>
+        }
+        @case ('opciones') {
+          <app-validate-input [etiqueta]="c.etiqueta">
+            <p-select
+              [formField]="campoOpcion(c.clave)"
+              [options]="opciones()[c.clave] ?? []"
+              optionLabel="nombre"
+              dataKey="id"
+              placeholder="Selecciona una opción"
+              appendTo="body"
+              fluid
+            />
+          </app-validate-input>
+        }
+        @case ('casilla') {
+          <label class="flex items-center gap-2">
+            <input type="checkbox" class="size-4" [formField]="campoCasilla(c.clave)" />
+            <span class="font-medium">{{ c.etiqueta }}</span>
+          </label>
+        }
+      }
+      @if (c.ayuda) {
+        <small class="-mt-3 text-muted-color">{{ c.ayuda }}</small>
+      }
+    }
+    <!-- Enter en un campo guarda -->
+    <button type="submit" hidden></button>
+  </form>
+
+  <ng-template #footer>
+    <button pButton type="button" severity="secondary" outlined (click)="visible.set(false)">Cancelar</button>
+    <button pButton type="button" [disabled]="guardando()" (click)="guardar.emit()">Guardar</button>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,49 @@
+<p-table
+  [value]="registros()"
+  [loading]="cargando()"
+  [paginator]="true"
+  [rows]="10"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="{first} a {last} de {totalRecords}"
+  [tableStyle]="{ 'min-width': '36rem' }"
+>
+  <ng-template #header>
+    <tr>
+      @for (columna of columnas(); track columna.etiqueta) {
+        <th [class.text-right]="columna.alinearDerecha">{{ columna.etiqueta }}</th>
+      }
+      @if (conAcciones()) {
+        <th class="w-36 text-center">Acciones</th>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-registro>
+    <tr>
+      @for (columna of columnas(); track columna.etiqueta) {
+        <td [class.text-right]="columna.alinearDerecha">{{ columna.valor(registro) }}</td>
+      }
+      @if (conAcciones()) {
+        <td>
+          <div class="flex justify-center gap-1">
+            <button pButton type="button" text rounded severity="secondary" aria-label="Ver detalle" (click)="ver.emit(registro)">
+              <svg data-p-icon="eye" pButtonIcon></svg>
+            </button>
+            <button pButton type="button" text rounded severity="secondary" aria-label="Editar" (click)="editar.emit(registro)">
+              <svg data-p-icon="pencil" pButtonIcon></svg>
+            </button>
+            <button pButton type="button" text rounded severity="danger" aria-label="Eliminar" (click)="eliminar.emit(registro)">
+              <svg data-p-icon="trash" pButtonIcon></svg>
+            </button>
+          </div>
+        </td>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td [attr.colspan]="columnas().length + (conAcciones() ? 1 : 0)" class="py-8 text-center text-muted-color">No hay registros.</td>
+    </tr>
+  </ng-template>
+</p-table>

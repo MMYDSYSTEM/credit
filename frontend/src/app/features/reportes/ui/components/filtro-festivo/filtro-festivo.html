@@ -1,0 +1,19 @@
+<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+  <div class="flex items-center gap-3">
+    <label for="festivo-reporte" class="shrink-0 font-medium">{{ etiquetaFecha() }}</label>
+    <p-select
+      inputId="festivo-reporte"
+      [formField]="campos().festivo"
+      [options]="festivos()"
+      optionLabel="etiqueta"
+      placeholder="Selecciona una fecha"
+      emptyMessage="No hay fechas en el catálogo"
+      class="w-72"
+    />
+  </div>
+
+  <div class="flex min-w-0 max-w-xl flex-1 items-center gap-3">
+    <label for="busqueda-festivo" class="shrink-0 font-medium">Buscar Cliente</label>
+    <input id="busqueda-festivo" pInputText fluid [formField]="campos().busqueda" placeholder="Nombre o apellidos" />
+  </div>
+</div>

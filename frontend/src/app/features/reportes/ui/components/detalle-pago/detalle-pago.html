@@ -1,0 +1,33 @@
+<p-dialog
+  [header]="titulo()"
+  [(visible)]="visible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [style]="{ width: '90rem' }"
+  [breakpoints]="{ '1024px': '95vw' }"
+>
+  @if (datos().length) {
+    <dl class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      @for (dato of datos(); track dato.etiqueta) {
+        <div>
+          <dt class="text-sm text-muted-color">{{ dato.etiqueta }}</dt>
+          <dd class="font-semibold">{{ dato.valor }}</dd>
+        </div>
+      }
+    </dl>
+  }
+
+  @if (cargando()) {
+    <p class="py-8 text-center text-muted-color">Cargando tabla de amortización…</p>
+  } @else if (prestamo(); as prestamo) {
+    <app-tabla-amortizacion
+      [prestamo]="prestamo.prestamo"
+      [amortizaciones]="prestamo.amortizaciones"
+      [numerosResaltados]="numerosResaltados()"
+      [conResumen]="false"
+    />
+  } @else {
+    <p class="py-8 text-center text-muted-color">No se encontró el préstamo.</p>
+  }
+</p-dialog>
